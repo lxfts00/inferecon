@@ -1,0 +1,43 @@
+# Inferecon 默认配置
+
+llm:
+  # Provider: anthropic | kimi | deepseek | glm
+  default_provider: anthropic
+  default_model: claude
+  # Fallback chain — tried in order when primary fails
+  fallback_chain:
+    - kimi
+    - deepseek
+    - glm
+  temperature: 0.1
+  max_tokens: 4096
+
+database:
+  path: ~/.inferecon/inferecon.db
+
+extractors:
+  jd:
+    enabled: true
+    max_jds_per_company: 10
+  ssl:
+    enabled: false
+  github:
+    enabled: false
+
+# Phase 2: Inference engine settings
+inference:
+  existential:
+    enabled: true
+    auto_confidence_threshold: 0.85
+  # Cross-source confidence boosting
+  cross_source:
+    enabled: true
+    boost_multiplier: 1.2       # multiply confidence when same tech found in 2+ sources
+    max_confidence: 0.98         # cap boosted confidence
+  # Inference audit trail
+  audit:
+    enabled: true
+    db_table: inference_records
+
+logging:
+  level: INFO

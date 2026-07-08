@@ -1,0 +1,46 @@
+# Web 应用和 API 推断规则
+
+rules:
+  # ── API 网关 ──
+  - if_entity: {type: "technology", name: "Nginx"}
+    then_entity: {type: "service", name: "Nginx:80"}
+    confidence: 0.90
+    logic: "Nginx 默认监听 80 (HTTP) 和 443 (HTTPS)"
+    additional:
+      - {type: "service", name: "Nginx:443"}
+      - {type: "service", name: "Nginx Status Page"}
+
+  - if_entity: {type: "technology", name: "Kong"}
+    then_entity: {type: "service", name: "Kong Admin:8001"}
+    confidence: 0.80
+    logic: "Kong Admin API 通常暴露在 8001 端口"
+    additional:
+      - {type: "service", name: "Kong Proxy:8000"}
+
+  # ── API 文档 ──
+  - if_entity: {type: "technology", name: "Swagger"}
+    then_entity: {type: "service", name: "Swagger UI"}
+    confidence: 0.75
+    logic: "Swagger 通常暴露 /swagger-ui.html 或 /api-docs"
+
+  - if_entity: {type: "technology", name: "GraphQL"}
+    then_entity: {type: "service", name: "GraphQL Endpoint"}
+    confidence: 0.70
+    logic: "GraphQL 通常暴露 /graphql 端点，可能附带 GraphiQL"
+
+  # ── 认证 ──
+  - if_entity: {type: "technology", name: "Keycloak"}
+    then_entity: {type: "service", name: "Keycloak:8080"}
+    confidence: 0.80
+    logic: "Keycloak 默认 Web 端口 8080"
+
+  - if_entity: {type: "technology", name: "OAuth2"}
+    then_entity: {type: "service", name: "OAuth2 Endpoints"}
+    confidence: 0.60
+    logic: "OAuth2 服务通常暴露 /.well-known/openid-configuration"
+
+  # ── 前端框架配套 ──
+  - if_entity: {type: "technology", name: "Vue.js"}
+    then_entity: {type: "technology", name: "Node.js"}
+    confidence: 0.75
+    logic: "Vue 项目通常使用 Node.js 作为构建工具链"

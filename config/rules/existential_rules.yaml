@@ -1,0 +1,145 @@
+# 存在性推断规则库 — 从已知技术栈推断关联基础设施
+#
+# 规则格式:
+#   if_entity: {type, name}           — 条件: 存在该实体
+#   then_entity: {type, name}         — 推断: 该实体也存在
+#   confidence: 0.0-1.0               — 推断置信度
+#   logic: "..."                      — 推理逻辑
+#   additional: [{type, name}]        — 一同推断的附加实体
+
+rules:
+  # ── 容器编排 ──
+  - if_entity: {type: "technology", name: "Kubernetes"}
+    then_entity: {type: "technology", name: "etcd"}
+    confidence: 0.95
+    logic: "K8s 默认使用 etcd 作为后端存储"
+    additional:
+      - {type: "service", name: "kube-apiserver:6443"}
+      - {type: "service", name: "kubelet:10250"}
+
+  - if_entity: {type: "technology", name: "Docker"}
+    then_entity: {type: "technology", name: "Docker Registry"}
+    confidence: 0.70
+    logic: "使用 Docker 的组织通常有内部镜像仓库（Harbor/ECR/ACR）"
+
+  - if_entity: {type: "technology", name: "Docker Compose"}
+    then_entity: {type: "technology", name: "Docker"}
+    confidence: 1.00
+    logic: "Docker Compose 依赖 Docker 运行"
+
+  # ── 数据库 ──
+  - if_entity: {type: "technology", name: "MySQL"}
+    then_entity: {type: "service", name: "MySQL:3306"}
+    confidence: 0.90
+    logic: "MySQL 默认监听 3306 端口"
+
+  - if_entity: {type: "technology", name: "PostgreSQL"}
+    then_entity: {type: "service", name: "PostgreSQL:5432"}
+    confidence: 0.90
+    logic: "PostgreSQL 默认监听 5432 端口"
+
+  - if_entity: {type: "technology", name: "Redis"}
+    then_entity: {type: "service", name: "Redis:6379"}
+    confidence: 0.90
+    logic: "Redis 默认监听 6379 端口"
+
+  - if_entity: {type: "technology", name: "MongoDB"}
+    then_entity: {type: "service", name: "MongoDB:27017"}
+    confidence: 0.85
+    logic: "MongoDB 默认监听 27017 端口"
+
+  - if_entity: {type: "technology", name: "Elasticsearch"}
+    then_entity: {type: "service", name: "Elasticsearch:9200"}
+    confidence: 0.90
+    logic: "ES 默认 HTTP API 端口 9200"
+
+  - if_entity: {type: "technology", name: "MySQL"}
+    then_entity: {type: "technology", name: "phpMyAdmin"}
+    confidence: 0.30
+    logic: "部分组织会部署 phpMyAdmin"
+
+  # ── CI/CD ──
+  - if_entity: {type: "technology", name: "Jenkins"}
+    then_entity: {type: "service", name: "Jenkins:8080"}
+    confidence: 0.85
+    logic: "Jenkins 默认 Web UI 端口 8080"
+    additional:
+      - {type: "service", name: "Jenkins:50000"}
+
+  - if_entity: {type: "technology", name: "GitLab"}
+    then_entity: {type: "subdomain", name: "gitlab"}
+    confidence: 0.70
+    logic: "自建 GitLab 通常部署在 gitlab 子域名"
+
+  - if_entity: {type: "technology", name: "GitLab CI"}
+    then_entity: {type: "technology", name: "GitLab"}
+    confidence: 1.00
+    logic: "GitLab CI 是 GitLab 的内置功能"
+
+  # ── 监控和日志 ──
+  - if_entity: {type: "technology", name: "Prometheus"}
+    then_entity: {type: "service", name: "Prometheus:9090"}
+    confidence: 0.90
+    additional:
+      - {type: "technology", name: "Grafana"}
+      - {type: "technology", name: "Alertmanager"}
+
+  - if_entity: {type: "technology", name: "Grafana"}
+    then_entity: {type: "service", name: "Grafana:3000"}
+    confidence: 0.90
+    logic: "Grafana 默认 Web UI 端口 3000"
+
+  - if_entity: {type: "technology", name: "ELK"}
+    then_entity: {type: "technology", name: "Elasticsearch"}
+    confidence: 1.00
+    additional:
+      - {type: "technology", name: "Kibana"}
+      - {type: "technology", name: "Logstash"}
+
+  - if_entity: {type: "technology", name: "Kibana"}
+    then_entity: {type: "service", name: "Kibana:5601"}
+    confidence: 0.90
+    logic: "Kibana 默认 Web UI 端口 5601"
+
+  # ── 消息队列 ──
+  - if_entity: {type: "technology", name: "Kafka"}
+    then_entity: {type: "service", name: "Kafka:9092"}
+    confidence: 0.85
+    additional:
+      - {type: "technology", name: "Zookeeper"}
+
+  - if_entity: {type: "technology", name: "RabbitMQ"}
+    then_entity: {type: "service", name: "RabbitMQ:5672"}
+    confidence: 0.90
+    additional:
+      - {type: "service", name: "RabbitMQ Management:15672"}
+
+  # ── Web 框架 ──
+  - if_entity: {type: "technology", name: "Spring Boot"}
+    then_entity: {type: "service", name: "Spring Actuator"}
+    confidence: 0.70
+    logic: "Spring Boot Actuator 通常暴露 /actuator 端点"
+
+  - if_entity: {type: "technology", name: "Next.js"}
+    then_entity: {type: "technology", name: "React"}
+    confidence: 1.00
+    additional:
+      - {type: "technology", name: "Node.js"}
+
+  # ── 云服务 ──
+  - if_entity: {type: "cloud_service", name: "AWS EKS"}
+    then_entity: {type: "cloud_service", name: "AWS ECR"}
+    confidence: 0.70
+    additional:
+      - {type: "cloud_service", name: "AWS ELB"}
+
+  - if_entity: {type: "technology", name: "Terraform"}
+    then_entity: {type: "cloud_service", name: "Terraform Cloud/Enterprise"}
+    confidence: 0.50
+    logic: "使用 Terraform 可能使用 Terraform Cloud 或自建 Atlantis"
+
+  # ── 缓存 ──
+  - if_entity: {type: "technology", name: "Redis"}
+    then_entity: {type: "technology", name: "Redis Sentinel"}
+    confidence: 0.40
+    logic: "生产环境 Redis 通常配置 Sentinel 或 Cluster"
