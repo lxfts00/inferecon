@@ -1,3 +1,12 @@
+<!-- Keep these links. Translations will automatically update with the README. -->
+[Deutsch](https://zdoc.app/de/lxfts00/inferecon) | 
+[English](https://zdoc.app/en/lxfts00/inferecon) | 
+[Español](https://zdoc.app/es/lxfts00/inferecon) | 
+[Français](https://zdoc.app/fr/lxfts00/inferecon) | 
+[日本語](https://zdoc.app/ja/lxfts00/inferecon) | 
+[한국어](https://zdoc.app/ko/lxfts00/inferecon) | 
+[Português](https://zdoc.app/pt/lxfts00/inferecon) | 
+[Русский](https://zdoc.app/ru/lxfts00/inferecon)
 # Inferecon
 
 推断型信息搜集工具 — 从非结构化情报到结构化攻击目标清单。
